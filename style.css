@@ -482,8 +482,7 @@ body {
   background-image: linear-gradient(180deg, #101b29 0%, #182b3c 64%, #24384a 100%);
 }
 
-:root[data-palette="winter"] .winter-snow,
-:root[data-palette="christmas"] .winter-snow {
+:root[data-palette="winter"] .winter-snow {
   display: block;
 }
 .winter-snow {

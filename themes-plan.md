@@ -17,7 +17,7 @@ Add several color palettes that players can use in either Light or Dark mode. Ke
 
 ## Seasonal effects
 
-- **Winter and Christmas:** show gently falling snowflakes across the webpage background.
+- **Winter and Christmas:** show gently falling snowflakes along both sides of the webpage.
 - **Thanksgiving:** show gently falling leaves along both sides of the webpage.
 - **Halloween:** show continuously falling jack-o'-lanterns across the webpage.
 - Keep the effects behind or outside the game controls and board so they do not block play, clicks, or reading.
@@ -42,10 +42,10 @@ Add several color palettes that players can use in either Light or Dark mode. Ke
 
 1. [x] **Separate palette and mode state.** Define accepted palette and mode values in JavaScript and track both separately in game state. The current `data-theme` remains the Light/Dark compatibility hook until the CSS step.
 2. [x] **Add the selection controls.** Add accessible palette and mode controls for Classic, Ocean, Forest, Sunset, Christmas, Winter, Thanksgiving, and Halloween to the welcome screen and header; selections apply independently.
-3. [x] **Define seasonal CSS combinations.** Add Light and Dark colors for Ocean, Forest, Sunset, Christmas, Winter, Thanksgiving, and Halloween, with falling snowflakes for Christmas and Winter, falling leaves for Thanksgiving, and falling jack-o'-lanterns for Halloween, keeping peg center symbols consistent within each mode.
+3. [x] **Define seasonal CSS combinations.** Add Light and Dark colors for Ocean, Forest, Sunset, Christmas, Winter, Thanksgiving, and Halloween, with falling snowflakes for Winter, falling leaves for Thanksgiving, and falling jack-o'-lanterns for Halloween, keeping peg center symbols consistent within each mode.
 4. [x] **Save and restore preferences.** Store palette and mode separately, and apply them before first paint to avoid a flash of the wrong appearance.
 5. [x] **Preserve existing preferences.** Map an existing `mastermind.theme.v1` value of `light` or `dark` to the Classic palette and that display mode.
-6. [x] **Review implemented combinations.** Reviewed all eight palettes in both modes for peg symbol contrast, text, controls, feedback markers, focus outlines, palette-scoped seasonal effects, reduced-motion behavior, and responsive rules. The 33 existing tests pass. A browser-based visual review was unavailable in this environment.
+6. [ ] **Review implemented combinations.** Review all eight palettes in both modes for peg symbol visibility, text, controls, feedback, focus states, seasonal effects, and responsive layout.
 
 ## Files involved when implementation is authorized
 
