@@ -8,26 +8,64 @@
     // Apply a saved theme before first paint to avoid a flash of the wrong colors.
     // Keep the key and values in sync with THEME_KEY / THEMES in script.js.
     try {
-      var t = localStorage.getItem("mastermind.theme.v1");
-      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+      var p = localStorage.getItem("mastermind.palette.v1");
+      var m = localStorage.getItem("mastermind.displayMode.v1");
+      if ((p === "classic" || p === "ocean" || p === "forest" || p === "sunset" || p === "christmas" || p === "winter" || p === "thanksgiving" || p === "halloween") && (m === "light" || m === "dark")) {
+        document.documentElement.setAttribute("data-palette", p);
+        document.documentElement.setAttribute("data-theme", m);
+      } else {
+        var t = localStorage.getItem("mastermind.theme.v1");
+        if (t === "light" || t === "dark") {
+          document.documentElement.setAttribute("data-palette", "classic");
+          document.documentElement.setAttribute("data-theme", t);
+        }
+      }
     } catch (e) { /* storage unavailable: script.js falls back to the welcome screen */ }
   </script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="winter-snow" aria-hidden="true"><span>❄</span><span>✧</span><span>❅</span><span>❄</span><span>✦</span><span>❅</span><span>❄</span><span>✧</span><span>❅</span><span>❄</span><span>✦</span><span>❅</span><span>❄</span><span>✧</span><span>❅</span><span>❄</span><span>✦</span><span>❅</span><span>❄</span><span>✧</span><span>❅</span><span>❄</span><span>✦</span><span>❅</span></div>
+  <div class="thanksgiving-leaves" aria-hidden="true">
+    <span style="--leaf-x:2%;--leaf-size:22px;--leaf-speed:18s;--leaf-delay:-3s;--leaf-drift:4vw">🍂</span>
+    <span style="--leaf-x:7%;--leaf-size:28px;--leaf-speed:23s;--leaf-delay:-12s;--leaf-drift:-3vw">🍁</span>
+    <span style="--leaf-x:12%;--leaf-size:20px;--leaf-speed:16s;--leaf-delay:-8s;--leaf-drift:5vw">🍂</span>
+    <span style="--leaf-x:17%;--leaf-size:25px;--leaf-speed:21s;--leaf-delay:-16s;--leaf-drift:-4vw">🍁</span>
+    <span style="--leaf-x:82%;--leaf-size:24px;--leaf-speed:19s;--leaf-delay:-5s;--leaf-drift:-5vw">🍂</span>
+    <span style="--leaf-x:87%;--leaf-size:20px;--leaf-speed:24s;--leaf-delay:-14s;--leaf-drift:4vw">🍁</span>
+    <span style="--leaf-x:92%;--leaf-size:28px;--leaf-speed:17s;--leaf-delay:-10s;--leaf-drift:-3vw">🍂</span>
+    <span style="--leaf-x:97%;--leaf-size:22px;--leaf-speed:22s;--leaf-delay:-19s;--leaf-drift:5vw">🍁</span>
+    <span style="--leaf-x:4%;--leaf-size:19px;--leaf-speed:25s;--leaf-delay:-7s;--leaf-drift:-4vw">🍁</span>
+    <span style="--leaf-x:9%;--leaf-size:24px;--leaf-speed:20s;--leaf-delay:-17s;--leaf-drift:3vw">🍂</span>
+    <span style="--leaf-x:14%;--leaf-size:21px;--leaf-speed:23s;--leaf-delay:-4s;--leaf-drift:-5vw">🍁</span>
+    <span style="--leaf-x:19%;--leaf-size:26px;--leaf-speed:18s;--leaf-delay:-13s;--leaf-drift:4vw">🍂</span>
+    <span style="--leaf-x:80%;--leaf-size:20px;--leaf-speed:22s;--leaf-delay:-9s;--leaf-drift:5vw">🍁</span>
+    <span style="--leaf-x:85%;--leaf-size:27px;--leaf-speed:16s;--leaf-delay:-18s;--leaf-drift:-4vw">🍂</span>
+    <span style="--leaf-x:90%;--leaf-size:22px;--leaf-speed:24s;--leaf-delay:-2s;--leaf-drift:3vw">🍁</span>
+    <span style="--leaf-x:95%;--leaf-size:25px;--leaf-speed:19s;--leaf-delay:-11s;--leaf-drift:-5vw">🍂</span>
+    <div class="leaf-pile">
+      <span>🍂</span><span>🍁</span><span>🍂</span><span>🍁</span><span>🍂</span><span>🍁</span><span>🍂</span><span>🍁</span><span>🍂</span><span>🍁</span>
+      <span>🍂</span><span>🍁</span><span>🍂</span><span>🍁</span><span>🍂</span><span>🍁</span><span>🍂</span><span>🍁</span><span>🍂</span><span>🍁</span>
+      <span>🍂</span><span>🍁</span><span>🍂</span><span>🍁</span><span>🍂</span><span>🍁</span><span>🍂</span><span>🍁</span><span>🍂</span><span>🍁</span>
+      <span>🍂</span><span>🍁</span><span>🍂</span><span>🍁</span><span>🍂</span><span>🍁</span><span>🍂</span><span>🍁</span><span>🍂</span><span>🍁</span>
+    </div>
+  </div>
+  <div class="halloween-pumpkins" aria-hidden="true">
+    <span>&#127875;</span><span>&#127875;</span><span>&#127875;</span><span>&#127875;</span>
+    <span>&#127875;</span><span>&#127875;</span><span>&#127875;</span><span>&#127875;</span>
+    <span>&#127875;</span><span>&#127875;</span><span>&#127875;</span><span>&#127875;</span>
+    <span>&#127875;</span><span>&#127875;</span><span>&#127875;</span><span>&#127875;</span>
+  </div>
   <!-- First-visit theme picker. script.js shows it only when no theme is saved. -->
   <section id="welcome" class="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title" hidden>
     <div class="welcome-card">
       <h1 id="welcome-title">Mastermind</h1>
-      <p>Crack the secret code. Choose a look to get started; you can change it any time.</p>
-      <div class="welcome-choices">
-        <button type="button" class="theme-choice theme-choice-light" data-theme-choice="light">
-          <span aria-hidden="true">&#9728;</span> Light
-        </button>
-        <button type="button" class="theme-choice theme-choice-dark" data-theme-choice="dark">
-          <span aria-hidden="true">&#9790;</span> Dark
-        </button>
-      </div>
+      <p>Crack the secret code. Choose a palette and mode to get started.</p>
+      <label for="welcome-palette">Palette</label>
+      <select id="welcome-palette"><option value="classic">Classic</option><option value="ocean">Ocean</option><option value="forest">Forest</option><option value="sunset">Sunset</option><option value="christmas">Christmas</option><option value="winter">Winter</option><option value="thanksgiving">Thanksgiving</option><option value="halloween">Halloween</option></select>
+      <label for="welcome-mode">Display mode</label>
+      <select id="welcome-mode"><option value="light">Light</option><option value="dark">Dark</option></select>
+      <button id="start-game" class="primary" type="button">Start playing</button>
     </div>
   </section>
 
@@ -35,6 +73,8 @@
     <header class="app-header">
       <h1>Mastermind</h1>
       <div class="header-actions">
+        <label class="visually-hidden" for="palette-select">Palette</label>
+        <select id="palette-select" aria-label="Palette"><option value="classic">Classic</option><option value="ocean">Ocean</option><option value="forest">Forest</option><option value="sunset">Sunset</option><option value="christmas">Christmas</option><option value="winter">Winter</option><option value="thanksgiving">Thanksgiving</option><option value="halloween">Halloween</option></select>
         <button id="theme-toggle" type="button"></button>
         <button id="new-game" type="button">New game</button>
       </div>
