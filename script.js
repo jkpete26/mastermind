@@ -13,6 +13,11 @@ const COLORS = [
   { id: "blue",   name: "Blue",   symbol: "\u25CF" }, // ●
   { id: "purple", name: "Purple", symbol: "\u271A" }  // ✚
 ];
+const CHRISTMAS_SYMBOLS = ["\u2605", "\u2666", "\u2726", "\u2663", "\u2744", "\u25C9"];
+
+function colorSymbol(colorIndex) {
+  return state.palette === "christmas" ? CHRISTMAS_SYMBOLS[colorIndex] : COLORS[colorIndex].symbol;
+}
 
 const DIFFICULTIES = {
   easy:   { label: "Easy",   pegs: 4,  guesses: 10, hints: 1 },
@@ -25,7 +30,11 @@ const DEFAULT_DIFFICULTY = "easy";
 const STATS_KEY = "mastermind.stats.v1";
 const DIFFICULTY_KEY = "mastermind.difficulty.v1";
 const THEME_KEY = "mastermind.theme.v1"; // also read by the inline script in index.html
+const PALETTE_KEY = "mastermind.palette.v1";
+const DISPLAY_MODE_KEY = "mastermind.displayMode.v1";
 const THEMES = ["light", "dark"];
+const PALETTES = ["classic", "ocean", "forest", "sunset", "christmas", "winter", "thanksgiving", "halloween"];
+const DISPLAY_MODES = ["light", "dark"];
 const LEADERBOARD_KEY = "mastermind.leaderboard.v1";
 const NAME_KEY = "mastermind.name.v1";
 const LEADERBOARD_SIZE = 10; // entries kept per difficulty
@@ -243,7 +252,29 @@ function saveTheme(theme) {
   try {
     localStorage.setItem(THEME_KEY, theme);
   } catch (e) {
-    /* storage unavailable: the choice applies for this visit only */
+    /* storage unavailable: the choice just won't persist */
+  }
+}
+
+function loadAppearancePreferences() {
+  try {
+    const palette = localStorage.getItem(PALETTE_KEY);
+    const displayMode = localStorage.getItem(DISPLAY_MODE_KEY);
+    if (PALETTES.includes(palette) && DISPLAY_MODES.includes(displayMode)) {
+      return { palette: palette, displayMode: displayMode };
+    }
+  } catch (e) {
+    /* storage unavailable: treat as no saved appearance */
+  }
+  return null;
+}
+
+function saveAppearancePreferences() {
+  try {
+    localStorage.setItem(PALETTE_KEY, state.palette);
+    localStorage.setItem(DISPLAY_MODE_KEY, state.displayMode);
+  } catch (e) {
+    /* storage unavailable: the appearance just won't persist */
   }
 }
 
@@ -315,6 +346,8 @@ function saveName(name) {
 
 const state = {
   theme: null,      // "light" | "dark" | null until chosen
+  palette: "classic", // selected color palette
+  displayMode: "light", // selected Light/Dark appearance mode
   startTime: null,  // ms timestamp of the first peg placed; null until then
   finishedMs: null, // total time once the game ends
   hintsUsed: 0,     // hints spent this game; saved with a leaderboard score
@@ -606,6 +639,10 @@ const el = typeof document === "undefined" ? {} : {
   difficultyInfo: document.getElementById("difficulty-info"),
   app: document.getElementById("app"),
   welcome: document.getElementById("welcome"),
+  welcomePalette: document.getElementById("welcome-palette"),
+  welcomeMode: document.getElementById("welcome-mode"),
+  startGame: document.getElementById("start-game"),
+  paletteSelect: document.getElementById("palette-select"),
   themeToggle: document.getElementById("theme-toggle"),
   timer: document.getElementById("timer"),
   openLeaderboard: document.getElementById("open-leaderboard"),
@@ -650,7 +687,15 @@ function makePeg(colorIndex, tag) {
   } else {
     const c = COLORS[colorIndex];
     peg.classList.add("filled", "color-" + c.id);
-    peg.textContent = c.symbol;
+    if (state.palette === "christmas" && colorIndex === 5) {
+      peg.classList.add("christmas-ornament");
+      peg.textContent = "";
+      const pattern = document.createElement("span");
+      pattern.className = "ornament-zigzag";
+      peg.appendChild(pattern);
+    } else {
+      peg.textContent = colorSymbol(colorIndex);
+    }
     peg.setAttribute("aria-label", c.name);
   }
   return peg;
@@ -872,6 +917,7 @@ function scrollActiveRowIntoView() {
 /** Sets the theme on <html> and updates the header toggle to offer the other one. */
 function applyTheme(theme) {
   state.theme = theme;
+  state.displayMode = theme;
   document.documentElement.dataset.theme = theme;
   const other = theme === "dark" ? "light" : "dark";
   const label = other === "dark" ? "Dark" : "Light";
@@ -879,10 +925,25 @@ function applyTheme(theme) {
   el.themeToggle.setAttribute("aria-label", "Switch to " + other + " theme");
 }
 
+/** Applies the palette independently while retaining the existing Light/Dark behavior. */
+function applyAppearance(palette, mode) {
+  if (PALETTES.includes(palette)) state.palette = palette;
+  if (DISPLAY_MODES.includes(mode)) state.displayMode = mode;
+  document.documentElement.dataset.palette = state.palette;
+  document.documentElement.dataset.mode = state.displayMode;
+  applyTheme(state.displayMode);
+  el.welcomePalette.value = state.palette;
+  el.welcomeMode.value = state.displayMode;
+  el.paletteSelect.value = state.palette;
+  renderBoard();
+  renderPalette();
+  buildHelp();
+}
+
 function showWelcome() {
   el.app.hidden = true;
   el.welcome.hidden = false;
-  const first = el.welcome.querySelector("button");
+  const first = el.welcomePalette;
   if (first) first.focus();
 }
 
@@ -906,7 +967,7 @@ function buildHelp() {
     const peg = makePeg(i);
     peg.setAttribute("aria-hidden", "true"); // the text beside it says the same thing
     li.appendChild(peg);
-    li.appendChild(document.createTextNode(c.name + " " + c.symbol + " (key " + (i + 1) + ")"));
+    li.appendChild(document.createTextNode(c.name + " " + colorSymbol(i) + " (key " + (i + 1) + ")"));
     el.helpColors.appendChild(li);
   });
 
@@ -1128,20 +1189,25 @@ function bindEvents() {
   el.checkFeedback.addEventListener("click", checkFeedback);
   el.feedbackDialog.addEventListener("cancel", function (e) { e.preventDefault(); });
 
-  el.welcome.querySelectorAll("[data-theme-choice]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      const theme = btn.getAttribute("data-theme-choice");
-      if (!THEMES.includes(theme)) return;
-      applyTheme(theme);
-      saveTheme(theme);
-      showApp();
-    });
+  el.welcomePalette.addEventListener("change", function () {
+    applyAppearance(el.welcomePalette.value, state.displayMode);
+  });
+  el.welcomeMode.addEventListener("change", function () {
+    applyAppearance(state.palette, el.welcomeMode.value);
+  });
+  el.startGame.addEventListener("click", function () {
+    saveAppearancePreferences();
+    showApp();
   });
 
+  el.paletteSelect.addEventListener("change", function () {
+    applyAppearance(el.paletteSelect.value, state.displayMode);
+    saveAppearancePreferences();
+  });
   el.themeToggle.addEventListener("click", function () {
-    const next = state.theme === "dark" ? "light" : "dark";
-    applyTheme(next);
-    saveTheme(next);
+    const next = state.displayMode === "dark" ? "light" : "dark";
+    applyAppearance(state.palette, next);
+    saveAppearancePreferences();
   });
 
   el.openHelp.addEventListener("click", function () { el.helpDialog.showModal(); });
@@ -1205,13 +1271,19 @@ if (typeof document !== "undefined") {
   state.difficulty = loadDifficulty();
   newGame();
 
-  const savedTheme = loadTheme();
-  if (savedTheme) {
-    applyTheme(savedTheme);
+  const savedAppearance = loadAppearancePreferences();
+  const savedTheme = savedAppearance ? null : loadTheme();
+  if (savedAppearance) {
+    applyAppearance(savedAppearance.palette, savedAppearance.displayMode);
+    showApp();
+  } else if (savedTheme) {
+    applyAppearance("classic", savedTheme);
+    saveAppearancePreferences();
     showApp();
   } else {
     // First visit: show the welcome screen and wait for a Light/Dark pick.
     document.documentElement.removeAttribute("data-theme");
+    applyAppearance(el.welcomePalette.value, el.welcomeMode.value);
     showWelcome();
   }
 }
